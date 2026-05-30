@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WowoClean - Sistem Manajemen Kontainer Limbah B3 Enterprise">
+    <title>WowoClean | Manajemen Kontainer Limbah B3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="simple.css">
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+    <div id="loginPage">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-logo">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-recycle"></i>
+                    </div>
+                    <h1>WowoClean</h1>
+                    <p>Sistem Manajemen Kontainer Limbah B3</p>
+                </div>
+
+                <div class="login-error" id="loginError"></div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <div class="input-wrapper">
+                            <input type="email" class="form-control" id="loginEmail" placeholder="Masukkan email" required>
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" class="form-control" id="loginPassword" placeholder="Masukkan password" required>
+                            <i class="fas fa-lock"></i>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> Masuk
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+    <div id="dashboardPage">
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <div class="brand-icon">
+                    <i class="fas fa-recycle"></i>
+                </div>
+                <h2>WowoClean</h2>
+            </div>
+            <div class="navbar-user">
+                <div class="user-info">
+                    <div class="user-name" id="userName">-</div>
+                    <span class="user-role" id="userRole">-</span>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </nav>
+        <div class="main-content">
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fas fa-box"></i></div>
+                    <div class="stat-info">
+                        <h3 id="statTotal">0</h3>
+                        <p>Total Kontainer</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-info">
+                        <h3 id="statActive">0</h3>
+                        <p>Aktif</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange"><i class="fas fa-wrench"></i></div>
+                    <div class="stat-info">
+                        <h3 id="statMaintenance">0</h3>
+                        <p>Maintenance</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="stat-info">
+                        <h3 id="statFull">0</h3>
+                        <p>Penuh</p>
+                    </div>
+                </div>
+            </div>
+            <div class="section-header">
+                <h2><i class="fas fa-boxes-stacked"></i> Daftar Kontainer</h2>
+                <div class="section-actions" id="adminActions" style="display:none;">
+                    <button class="btn btn-success btn-sm" onclick="openAddModal()">
+                        <i class="fas fa-plus"></i> Tambah Kontainer
+                    </button>
+                </div>
+            </div>
+            <div class="filters-bar">
+                <input type="text" class="filter-input" id="searchInput" placeholder="🔍 Cari kode kontainer atau lokasi..." oninput="loadContainers()">
+                <select class="filter-select" id="filterType" onchange="loadContainers()">
+                    <option value="">Semua Tipe</option>
+                    <option value="limbah_cair">Limbah Cair</option>
+                    <option value="limbah_padat">Limbah Padat</option>
+                    <option value="limbah_gas">Limbah Gas</option>
+                </select>
+                <select class="filter-select" id="filterStatus" onchange="loadContainers()">
+                    <option value="">Semua Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Maintenance">Maintenance</option>
+                    <option value="Full">Full</option>
+                    <option value="Archived">Archived</option>
+                </select>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Kode</th>
+                            <th>Tipe</th>
+                            <th>Lokasi</th>
+                            <th>Kapasitas</th>
+                            <th>Level Isi</th>
+                            <th>Status</th>
+                            <th id="actionHeader" style="display:none;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="containerTableBody">
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <div class="loading-spinner"></div>
+                                    <p style="margin-top: 12px;">Memuat data...</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="containerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Tambah Kontainer</h3>
+                <button class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="containerForm">
+                    <input type="hidden" id="editContainerId">
+                    <div class="form-group">
+                        <label>Kode Kontainer</label>
+                        <input type="text" class="form-control" id="formCode" placeholder="e.g. WC-LC-009" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipe Limbah</label>
+                        <select class="form-control" id="formType" required>
+                            <option value="">Pilih Tipe</option>
+                            <option value="limbah_cair">Limbah Cair</option>
+                            <option value="limbah_padat">Limbah Padat</option>
+                            <option value="limbah_gas">Limbah Gas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Kapasitas (L/Kg)</label>
+                        <input type="number" class="form-control" id="formCapacity" placeholder="e.g. 5000" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Level Pengisian Saat Ini</label>
+                        <input type="number" class="form-control" id="formFillLevel" placeholder="e.g. 0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Lokasi</label>
+                        <input type="text" class="form-control" id="formLocation" placeholder="e.g. Gudang Utama - Jakarta" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select class="form-control" id="formStatus">
+                            <option value="Active">Active</option>
+                            <option value="Maintenance">Maintenance</option>
+                            <option value="Full">Full</option>
+                            <option value="Archived">Archived</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Maintenance Terakhir</label>
+                        <input type="date" class="form-control" id="formMaintDate">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline btn-sm" onclick="closeModal()">Batal</button>
+                <button class="btn btn-primary btn-sm" onclick="submitContainer()">
+                    <i class="fas fa-save"></i> Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="trackingModal">
+        <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 id="trackingModalTitle">Log Perjalanan</h3>
+                <button class="modal-close" onclick="closeTrackingModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="trackingLogList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
